@@ -1,0 +1,1 @@
+aresample=44100,showfreqs=s=1200x216:rate=30:mode=bar:ascale=log:minamp=0.000001:fscale=log:win_size=4096:overlap=0.64111328125:win_func=hann:averaging=2:colors=0xff9c38|0xff6128,crop=1200:180:0:0,format=rgb0
