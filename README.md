@@ -4,6 +4,8 @@
 
 Cratelog is a Rust and GPUI desktop player for people who organize music by album folder. Open a collection, listen to a record, and keep the artwork, track selections, ratings and notes alongside the music. Local playback works without an account or server.
 
+![Cratelog in turntable view with album artwork and a live stereo spectrum](docs/Cratelog1.png)
+
 ![Cratelog showing an album folder, stereo spectrum, artwork and track list](docs/Cratelog.png)
 
 ## Install
