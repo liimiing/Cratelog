@@ -8,13 +8,15 @@ Cratelog 是用 Rust 和 GPUI 编写的桌面音乐播放器，适合按专辑�
 
 ![Cratelog 的专辑目录、双声道频谱、封面和曲目表](docs/Cratelog.png)
 
+**[1.0.1 更新](https://github.com/liimiing/Cratelog/releases/tag/v1.0.1)** 修复了在部分移动硬盘上保存评分和评论时出现的错误 45。播放器会先在本机保存恢复副本，写入后回读校验，确认成功再清理副本。批量编辑标签时，请在本机为音频文件预留临时空间。
+
 ## 安装
 
 | 平台 | 下载文件 | 操作 |
 | --- | --- | --- |
-| Windows x64 首次使用 | **Cratelog-1.0.0-win64.zip** | 完整解压到可写目录，按下文放好播放工具，再启动 `Cratelog.exe`。 |
-| Windows x64 更新 | **Cratelog-1.0.0-win64.exe** | 退出 Rust 版播放器，将下载文件改名为 `Cratelog.exe` 后替换原程序。保留 `assets`、`runtime` 和 `state`。 |
-| Apple 芯片 Mac | **Cratelog-1.0.0-arm64.dmg** | 将 Cratelog 拖入“应用程序”。双击镜像里的依赖安装脚本，或运行 `brew install mpv ffmpeg`。 |
+| Windows x64 首次使用 | **Cratelog-1.0.1-win64.zip** | 完整解压到可写目录，按下文放好播放工具，再启动 `Cratelog.exe`。 |
+| Windows x64 更新 | **Cratelog-1.0.1-win64.exe** | 退出 Rust 版播放器，将下载文件改名为 `Cratelog.exe` 后替换原程序。保留 `assets`、`runtime` 和 `state`。 |
+| Apple 芯片 Mac | **Cratelog-1.0.1-arm64.dmg** | 将 Cratelog 拖入“应用程序”。双击镜像里的依赖安装脚本，或运行 `brew install mpv ffmpeg`。 |
 | Intel Mac | [从源码构建](#从源码构建) | 在 Intel Mac 上用本机工具链编译。 |
 
 Windows 首次使用请下载 x64 版 [mpv](https://mpv.io/installation/) 和 [FFmpeg](https://ffmpeg.org/download.html)，分别放到主程序旁边的 `runtime/mpv.exe` 和 `runtime/ffmpeg.exe`。如果下载的版本需要 DLL，也请保留。ZIP 包内含界面资源，单个 EXE 供已有运行环境的用户更新。

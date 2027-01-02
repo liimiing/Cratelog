@@ -8,13 +8,15 @@ Cratelog is a Rust and GPUI desktop player for people who organize music by albu
 
 ![Cratelog showing an album folder, stereo spectrum, artwork and track list](docs/Cratelog.png)
 
+**[New in 1.0.1](https://github.com/liimiing/Cratelog/releases/tag/v1.0.1)** — Save ratings and comments on external drives that do not support hard links. Cratelog now keeps local recovery copies while writing and checks the saved file before removing them. When editing tags in a batch, allow extra temporary space on your computer for the audio files.
+
 ## Install
 
 | Platform | What to download | How to start |
 | --- | --- | --- |
-| Windows x64 | **Cratelog-1.0.0-win64.zip** | Extract the whole folder to a writable location. Add the two media tools described below and launch `Cratelog.exe`. |
-| Windows x64 update | **Cratelog-1.0.0-win64.exe** | Quit Cratelog and replace `Cratelog.exe` in an existing Rust installation. Keep `assets`, `runtime` and `state`. |
-| Apple silicon | **Cratelog-1.0.0-arm64.dmg** | Drag Cratelog into Applications. Install mpv and FFmpeg with the included media setup command or `brew install mpv ffmpeg`. |
+| Windows x64 | **Cratelog-1.0.1-win64.zip** | Extract the whole folder to a writable location. Add the two media tools described below and launch `Cratelog.exe`. |
+| Windows x64 update | **Cratelog-1.0.1-win64.exe** | Quit Cratelog and replace `Cratelog.exe` in an existing Rust installation. Keep `assets`, `runtime` and `state`. |
+| Apple silicon | **Cratelog-1.0.1-arm64.dmg** | Drag Cratelog into Applications. Install mpv and FFmpeg with the included media setup command or `brew install mpv ffmpeg`. |
 | Intel Mac | [Build from source](#build-from-source) | Build on an Intel Mac with its native toolchain. |
 
 On Windows, place the x64 builds of [mpv](https://mpv.io/installation/) and [FFmpeg](https://ffmpeg.org/download.html) in `runtime` next to the application. The player looks for `runtime/mpv.exe` and `runtime/ffmpeg.exe`. Keep any DLLs required by your builds. The ZIP includes the interface assets. The EXE alone is intended for updates.
