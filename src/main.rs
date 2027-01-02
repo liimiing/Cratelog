@@ -81,6 +81,7 @@ mod review;
 mod selection;
 mod services;
 mod spectrum;
+mod storage;
 mod surface;
 use spectrum::Analyzer;
 mod sync;
@@ -150,7 +151,10 @@ fn remember(w: &Window) {
         f32::from(b.size.height),
         w.is_maximized()
     ]);
-    let _ = std::fs::write(layout_path(), record.to_string());
+    let path = layout_path();
+    if let Err(e) = storage::save(&path, record.to_string().as_bytes(), &native::stamp(&path)) {
+        eprintln!("Window layout · {e}");
+    }
 }
 use serde_json::json;
 fn txt(v: &Value) -> String {

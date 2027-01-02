@@ -464,6 +464,6 @@ pub fn research(t: &Task) -> Res {
     if t.cancelled() {
         return Err(t.l("cancel").into());
     }
-    atomic(&p, format!("{}\n", txt(&response)).as_bytes(), &old)?;
+    crate::storage::save(&p, format!("{}\n", txt(&response)).as_bytes(), &old)?;
     Ok(done(&format!("{} · {}", name(&t.dir), name(&p))))
 }

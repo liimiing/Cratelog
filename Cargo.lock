@@ -1107,7 +1107,7 @@ dependencies = [
 
 [[package]]
 name = "cratelog"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64 0.22.1",
  "encoding_rs",
@@ -1116,6 +1116,7 @@ dependencies = [
  "gpui-kit",
  "icu_normalizer",
  "image",
+ "libc",
  "lofty",
  "md-5",
  "natord",

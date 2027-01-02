@@ -254,7 +254,7 @@ pub fn preview(path: &Path, hit: &Value) -> Res<PathBuf> {
     bytes.clear();
     image::codecs::jpeg::JpegEncoder::new_with_quality(&mut bytes, 90).encode_image(&im)?;
     fs::create_dir_all(cache)?;
-    atomic(&dest, &bytes, "")?;
+    crate::storage::save(&dest, &bytes, "")?;
     Ok(dest)
 }
 pub(crate) fn save_picture(t: &Task, dest: &Path, bytes: &[u8]) -> Res<()> {
@@ -263,7 +263,7 @@ pub(crate) fn save_picture(t: &Task, dest: &Path, bytes: &[u8]) -> Res<()> {
     if t.cancelled() {
         return Err(t.l("取消").into());
     }
-    atomic(dest, bytes, &stamp(dest))
+    crate::storage::save(dest, bytes, &stamp(dest))
 }
 fn release(t: &Task, folder: &Path, id: u64, old: &str) -> Res<Value> {
     let token = field(&read(&t.path.with_file_name("config.json"))["discogs_token"]);
@@ -542,7 +542,7 @@ fn export(dir: &Path) -> Res<PathBuf> {
         i += 1;
     }
     let dest = dir.join(format!("Cratelog-{}.xlsx", uuid::Uuid::new_v4().simple()));
-    atomic(&dest, &wb.save_to_buffer()?, "")?;
+    crate::storage::save(&dest, &wb.save_to_buffer()?, "")?;
     Ok(dest)
 }
 

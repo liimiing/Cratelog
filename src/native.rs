@@ -4,7 +4,7 @@ pub(crate) use crate::{
     flag, json, num, txt,
 };
 use crate::{online, organizer, player, services, sync, tags};
-pub(crate) use std::{fs, io::Write, time::Duration};
+pub(crate) use std::{fs, time::Duration};
 pub type Res<T = Value> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 pub struct Task {
     pub progress: Option<std::sync::mpsc::Sender<String>>,
@@ -43,48 +43,8 @@ pub fn check(p: &Path, expected: &str) -> Res<()> {
     }
     Ok(())
 }
-pub fn atomic(path: &Path, bytes: &[u8], expected: &str) -> Res<()> {
-    let tmp = path.with_file_name(format!(".{}.tmp", uuid::Uuid::new_v4()));
-    let result = (|| -> Res<()> {
-        let mut f = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&tmp)?;
-        f.write_all(bytes)?;
-        f.sync_all()?;
-        drop(f);
-        check(path, expected)?;
-        if expected.is_empty() {
-            #[cfg(not(windows))]
-            fs::hard_link(&tmp, path)?;
-            #[cfg(windows)]
-            {
-                use std::os::windows::ffi::OsStrExt;
-                let wide = |p: &Path| {
-                    p.as_os_str()
-                        .encode_wide()
-                        .chain(Some(0))
-                        .collect::<Vec<u16>>()
-                };
-                let (from, to) = (wide(&tmp), wide(path));
-                // Same directory, no replacement even if another writer won the race.
-                if unsafe {
-                    windows_sys::Win32::Storage::FileSystem::MoveFileW(from.as_ptr(), to.as_ptr())
-                } == 0
-                {
-                    return Err(std::io::Error::last_os_error().into());
-                }
-            }
-        } else {
-            fs::rename(&tmp, path)?
-        }
-        Ok(())
-    })();
-    let _ = fs::remove_file(tmp);
-    result
-}
 pub fn write_json(p: &Path, v: &Value, expected: &str) -> Res<()> {
-    atomic(p, &serde_json::to_vec_pretty(v)?, expected)
+    crate::storage::save(p, &serde_json::to_vec_pretty(v)?, expected)
 }
 pub fn dbpath(dir: &Path) -> PathBuf {
     dir.join(".cratelog.json")

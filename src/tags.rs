@@ -151,9 +151,11 @@ fn cue_text(path: &Path, no: usize, patch: &Value) -> Res<()> {
     fs::write(path, bytes)?;
     Ok(())
 }
-fn write_one(source: &Path, tmp: &Path, changes: &Value, cue: Option<usize>) -> Res<()> {
+fn write_one(item: &crate::storage::Pending, changes: &Value, cue: Option<usize>) -> Res<()> {
+    let source = &item.file;
+    let tmp = &item.temp;
     if let Some(n) = cue {
-        fs::copy(source, tmp)?;
+        item.stage_source()?;
         cue_text(tmp, n, changes)?;
         return Ok(());
     }
@@ -177,7 +179,7 @@ fn write_one(source: &Path, tmp: &Path, changes: &Value, cue: Option<usize>) -> 
             return Err(String::from_utf8_lossy(&res.stderr).into_owned().into());
         }
     } else {
-        fs::copy(source, tmp)?;
+        item.stage_source()?;
         let mut file = catalog::read_audio(tmp, true)?;
         let ty = file.primary_tag_type();
         if file.primary_tag().is_none() {
@@ -202,16 +204,6 @@ fn write_one(source: &Path, tmp: &Path, changes: &Value, cue: Option<usize>) -> 
         }
     }
     Ok(())
-}
-struct Pending {
-    file: PathBuf,
-    temp: PathBuf,
-    original: String,
-}
-impl Drop for Pending {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.temp);
-    }
 }
 pub fn run(t: &Task) -> Res {
     let dir = &t.dir;
@@ -299,18 +291,8 @@ pub fn run(t: &Task) -> Res {
         if changes == json!({}) {
             continue;
         }
-        let temp = file.with_file_name(format!(".{}.{}", uuid::Uuid::new_v4(), ext(&file)));
-        let item = Pending {
-            file,
-            temp,
-            original: old,
-        };
-        write_one(
-            &item.file,
-            &item.temp,
-            &changes,
-            rec["cue"].as_u64().map(|n| n as usize),
-        )?;
+        let item = crate::storage::Pending::new(file, old)?;
+        write_one(&item, &changes, rec["cue"].as_u64().map(|n| n as usize))?;
         pending.push(item)
     }
     if t.cancelled() {
@@ -319,9 +301,9 @@ pub fn run(t: &Task) -> Res {
     for item in &pending {
         check(&item.file, &item.original)?;
     }
-    for item in &pending {
-        check(&item.file, &item.original)?;
-        fs::rename(&item.temp, &item.file)?;
+    let count = pending.len();
+    for item in pending {
+        item.commit()?;
     }
-    Ok(done(&format!("{} · {}", t.l("tags"), pending.len())))
+    Ok(done(&format!("{} · {}", t.l("tags"), count)))
 }

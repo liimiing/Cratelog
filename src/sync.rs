@@ -512,7 +512,7 @@ fn upload(
         files.push(json!({"filename":filename,"sha256":hash}));
     }
     for (p, old, b) in downloads {
-        atomic(&p, &b, &old)?;
+        crate::storage::save(&p, &b, &old)?;
     }
     write_json(&info, &db["metadata"], &imark)?;
     store_album(folder, &mut db, &before)?;
@@ -772,12 +772,12 @@ fn merge(t: &Task, s: &Server) -> Res {
     fs::create_dir(&backup)?;
     for f in [dbpath(dir), dir.join("album_info.json")] {
         if f.is_file() {
-            fs::copy(&f, backup.join(name(&f)))?;
+            crate::storage::save(&backup.join(name(&f)), &fs::read(&f)?, "")?;
         }
     }
     for (p, _, _) in &downloads {
         if p.exists() {
-            fs::copy(p, backup.join(name(p)))?;
+            crate::storage::save(&backup.join(name(p)), &fs::read(p)?, "")?;
         }
     }
     if flag(&d["rename"]) {

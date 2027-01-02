@@ -399,7 +399,7 @@ impl Library {
                                 .text_size(px(24.))
                                 .font_weight(FontWeight::BOLD)
                                 .text_color(rgb(0xf59a38))
-                                .child("Cratelog  1.0.0"),
+                                .child(concat!("Cratelog  ", env!("CARGO_PKG_VERSION"))),
                         )
                         .children(
                             desc.lines()

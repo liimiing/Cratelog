@@ -1,6 +1,9 @@
 //! End-to-end operation checks. All writes stay under an isolated temporary directory.
 use super::*;
-use std::{io::Read, net::TcpListener};
+use std::{
+    io::{Read, Write},
+    net::TcpListener,
+};
 struct Sandbox(PathBuf);
 impl Drop for Sandbox {
     fn drop(&mut self) {
@@ -944,4 +947,71 @@ fn discogs_replace_cover_and_booklet() {
     assert!(organizer::save_picture(&t, &other, &first).is_err());
     assert_eq!(fs::read(other).unwrap(), second);
     assert_eq!(fs::read(front).unwrap(), first);
+}
+
+#[test]
+fn direct_save_preserves_file_and_detects_changes() {
+    use std::io::Read;
+    let (_root, t) = task();
+    for file in [
+        ".cratelog.json",
+        "album_info.json",
+        "AI-Info.md",
+        "cover.jpg",
+        "歌曲.flac",
+        "window.json.local",
+        "config.json",
+        "export.xlsx",
+    ] {
+        let path = t.dir.join(file);
+        let mut data = vec![13u8; 300_000];
+        data.extend_from_slice("外接硬盘 ★".as_bytes());
+        crate::storage::save(&path, &data, "").unwrap();
+        let mut handle = fs::File::open(&path).unwrap();
+        let old = stamp(&path);
+        let new = "音樂".as_bytes();
+        crate::storage::save(&path, new, &old).unwrap();
+        let mut actual = vec![];
+        handle.read_to_end(&mut actual).unwrap();
+        assert_eq!(actual, new, "{file} must stay in place");
+        assert!(crate::storage::save(&path, &data, &old).is_err());
+        assert!(crate::storage::save(&path, &data, "").is_err());
+        assert_eq!(fs::read(&path).unwrap(), new);
+    }
+}
+#[test]
+fn direct_save_keeps_recovery_on_error() {
+    let (_root, t) = task();
+    let path = t.dir.join("missing").join("album_info.json");
+    let item = crate::storage::Pending::new(path.clone(), String::new()).unwrap();
+    let pending = item.temp.clone();
+    let recovery = pending.parent().unwrap();
+    fs::write(&pending, b"new").unwrap();
+    let err = item.commit().unwrap_err().to_string();
+    assert!(err.contains(&recovery.display().to_string()));
+    assert_eq!(fs::read(&pending).unwrap(), b"new");
+    assert_eq!(
+        fs::read_to_string(recovery.join("target.txt")).unwrap(),
+        path.display().to_string()
+    );
+    fs::remove_file(&pending).unwrap();
+    fs::remove_file(recovery.join("target.txt")).unwrap();
+    fs::remove_dir(recovery).unwrap();
+}
+
+#[test]
+fn rating_reopen_and_clear_on_existing_file() {
+    let (_root, mut t) = task();
+    let path = dbpath(&t.dir);
+    for (rating, note) in [(4.5, "錄音 ★"), (1.5, "短"), (0.0, "")] {
+        t.data = action(&mut t, "review")["data"].clone();
+        t.data["rating"] = json!(rating);
+        t.data["comment"] = json!(note);
+        assert_eq!(action(&mut t, "save_review")["review_saved"], true);
+        let saved = action(&mut t, "review");
+        assert_eq!(num(&saved["data"]["rating"]), rating);
+        assert_eq!(saved["data"]["comment"], note);
+        assert_eq!(fs::read_dir(&t.dir).unwrap().count(), 1);
+        assert!(path.is_file());
+    }
 }

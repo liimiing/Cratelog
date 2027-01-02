@@ -1,6 +1,6 @@
 [package]
 name = "cratelog"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 license = "GPL-3.0-only"
 repository = "https://github.com/liimiing/Cratelog"
@@ -38,6 +38,7 @@ opt-level = 3
 debug = 0
 incremental = false
 [target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSWindow", "NSView", "NSResponder"] }
 raw-window-handle="0.6.2"
 [target.'cfg(windows)'.dependencies]

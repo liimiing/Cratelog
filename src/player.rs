@@ -29,17 +29,7 @@ fn import_mac_settings(dir: &Path, local: &Path) -> std::io::Result<()> {
             if !read(&src).is_object() {
                 continue;
             }
-            let mut options = fs::OpenOptions::new();
-            options.create_new(true).write(true);
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::OpenOptionsExt;
-                options.mode(0o600);
-            }
-            let bytes = fs::read(src)?;
-            let mut f = options.open(&dest)?;
-            f.write_all(&bytes)?;
-            f.sync_all()?;
+            storage::save(&dest, &fs::read(src)?, "").map_err(std::io::Error::other)?;
             break;
         }
     }
@@ -68,6 +58,7 @@ pub(crate) fn save_config(p: &Path, patch: Value) -> Result<(), String> {
     if let Some(parent) = p.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
+    let expected = native::stamp(p);
     let mut cfg = read(p);
     if !cfg.is_object() {
         if p.exists() {
@@ -78,19 +69,7 @@ pub(crate) fn save_config(p: &Path, patch: Value) -> Result<(), String> {
     cfg.as_object_mut()
         .unwrap()
         .extend(patch.as_object().unwrap().clone());
-    let tmp = p.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
-    let mut options = fs::OpenOptions::new();
-    options.create_new(true).write(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let mut f = options.open(&tmp).map_err(|e| e.to_string())?;
-    serde_json::to_writer_pretty(&mut f, &cfg).map_err(|e| e.to_string())?;
-    f.sync_all().map_err(|e| e.to_string())?;
-    drop(f);
-    fs::rename(tmp, p).map_err(|e| e.to_string())
+    native::write_json(p, &cfg, &expected).map_err(|e| e.to_string())
 }
 fn labels(config: &Value) -> Value {
     let labels: Value = serde_json::from_str(include_str!("../assets/labels.json")).unwrap();
